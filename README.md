@@ -4,7 +4,7 @@
 rendered with native components, image sources for image aliases, and the visitor's token in the secure store.
 Queries use `useQuery` of `@exponentialcms/react` (it needs no DOM) and the client of `@exponentialcms/client`.
 
-> Status: 0.1.0, not published yet. Peers: `react`, `@exponentialcms/client`, `@exponentialcms/richtext`.
+> Status: 1.0.0, not published yet. Peers: `react`, `@exponentialcms/client`, `@exponentialcms/richtext`.
 
 ```tsx
 import * as SecureStore from 'expo-secure-store';
