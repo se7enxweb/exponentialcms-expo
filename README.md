@@ -1,5 +1,7 @@
 # @exponentialcms/expo
 
+[![CI](https://github.com/se7enxweb/exponentialcms-expo/actions/workflows/ci.yml/badge.svg)](https://github.com/se7enxweb/exponentialcms-expo/actions/workflows/ci.yml) [![Live integration](https://github.com/se7enxweb/exponentialcms-expo/actions/workflows/live.yml/badge.svg)](https://github.com/se7enxweb/exponentialcms-expo/actions/workflows/live.yml)
+
 [Expo](https://expo.dev) and React Native bindings for [Exponential](https://github.com/se7enxweb/exponential): rich text
 rendered with native components, image sources for image aliases, and the visitor's token in the secure store.
 Queries use `useQuery` of `@exponentialcms/react` (it needs no DOM) and the client of `@exponentialcms/client`.
