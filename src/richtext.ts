@@ -18,13 +18,15 @@ export interface NativeRichTextOptions {
   Text: ComponentType<{ style?: NativeStyle | undefined; onPress?: (() => void) | undefined; accessibilityRole?: string | undefined; children?: ReactNode }>;
   /** react-native View (or yours). */
   View: ComponentType<{ style?: NativeStyle | undefined; children?: ReactNode }>;
-  /** Opens a link (Linking.openURL, a router push); without it links are text. */
+  /** Opens a link (Linking.openURL, a router push); without it links are text. Linking.openURL rejects a relative
+   * address (/about): give resolveLink to turn links into the site into absolute addresses or routes. */
   onLink?: (href: string, attributes: LinkAttributes) => void;
   /** The address of a link into the site (url_id, node_id, object_id); undefined: its href; null: no link. */
   resolveLink?: (attributes: LinkAttributes) => string | null | undefined;
   /** An embedded object (an image); default: nothing. */
   embed?: (attributes: EmbedAttributes, inline: boolean) => ReactNode;
-  /** Styles by element: paragraph, heading1 ... heading6, strong, emphasis, link, listItem, literal, table, cell. */
+  /** Styles by element: paragraph, heading1 ... heading6, strong, emphasis, link, list, listItem (a row), bullet,
+   * listItemBody, literal, table, row, cell. */
   styles?: Partial<Record<string, NativeStyle>>;
 }
 
@@ -37,6 +39,8 @@ const DEFAULT_STYLES: Record<string, NativeStyle> = {
   strong: { fontWeight: 'bold' },
   emphasis: { fontStyle: 'italic' },
   link: { textDecorationLine: 'underline' },
+  listItem: { flexDirection: 'row' },
+  listItemBody: { flex: 1 },
   heading1: { fontSize: 28, fontWeight: 'bold' },
   heading2: { fontSize: 24, fontWeight: 'bold' },
   heading3: { fontSize: 20, fontWeight: 'bold' },
@@ -64,7 +68,9 @@ export function createNativeRichText(options: NativeRichTextOptions): (props: Na
           return createElement(Text, { key: i, style: style('emphasis') }, ...inline(node.children));
         case 'link': {
           const resolved = options.resolveLink ? options.resolveLink(node.attributes) : undefined;
-          const href = safeHref(resolved === undefined ? (node.attributes.href ?? null) : resolved);
+          const target = resolved === undefined ? (node.attributes.href ?? null) : resolved;
+          // the anchor as the richtext package's HTML does: appended unless the address has one
+          const href = target === null ? null : safeHref(node.attributes.anchor && !target.includes('#') ? `${target}#${node.attributes.anchor}` : target);
           const children = inline(node.children);
           if (href === null || !options.onLink) {
             return createElement(Fragment, { key: i }, ...children);
@@ -91,7 +97,8 @@ export function createNativeRichText(options: NativeRichTextOptions): (props: Na
             View,
             { key: i, style: style('list') },
             ...node.items.map((item, j) =>
-              createElement(View, { key: j, style: style('listItem') }, createElement(Text, null, node.ordered ? `${j + 1}. ` : '• '), ...blocks(item)),
+              createElement(View, { key: j, style: style('listItem') }, createElement(Text, { style: style('bullet') }, node.ordered ? `${j + 1}. ` : '• '),
+                createElement(View, { style: style('listItemBody') }, ...blocks(item))),
             ),
           );
         case 'table':

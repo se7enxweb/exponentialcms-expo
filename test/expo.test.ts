@@ -32,6 +32,26 @@ test('rich text with native components, links through onLink, no unsafe address'
   await act(async () => renderer?.unmount());
 });
 
+test('a list item is a row with its bullet beside the text, a link keeps its anchor', async () => {
+  const opened: string[] = [];
+  const RichText = createNativeRichText({ Text, View, onLink: (href) => void opened.push(href) });
+  let renderer: TestRenderer.ReactTestRenderer | undefined;
+  await act(async () => {
+    renderer = TestRenderer.create(createElement(RichText, {
+      xml: '<section><ol><li><paragraph>One</paragraph></li></ol><paragraph><link href="https://example.com/a" anchor_name="part">a</link> <link href="https://example.com/b#own" anchor_name="part">b</link></paragraph></section>',
+    }));
+  });
+  const item = renderer?.root.findAll((n) => (n.type as unknown) === 'View' && (n.props['style'] as { flexDirection?: string } | undefined)?.flexDirection === 'row')[0];
+  assert.ok(item, 'the item is a row');
+  const parts = item.children.filter((c): c is TestRenderer.ReactTestInstance => typeof c !== 'string').map((c) => c.type as unknown);
+  assert.deepEqual(parts.slice(0, 2), [Text, View], 'the bullet, then the body beside it');
+  for (const link of renderer?.root.findAll((n) => (n.type as unknown) === 'Text' && typeof n.props['onPress'] === 'function') ?? []) {
+    await act(async () => link.props.onPress());
+  }
+  assert.deepEqual(opened, ['https://example.com/a#part', 'https://example.com/b#own']);
+  await act(async () => renderer?.unmount());
+});
+
 test('image sources and the secure store', async () => {
   const image = { variations: [{ alias: 'small', url: '/var/a.jpg', width: 300, height: 200 }, { alias: 'bad', url: 'javascript:x', width: 1, height: 1 }] };
   assert.deepEqual(imageSource(image, 'small', 'https://example.com/'), { uri: 'https://example.com/var/a.jpg', width: 300, height: 200 });
