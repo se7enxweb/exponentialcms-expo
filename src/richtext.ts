@@ -10,9 +10,38 @@
 import { createElement, Fragment, type ComponentType, type ReactNode } from 'react';
 import { parseRichText, safeHref, type Block, type EmbedAttributes, type Inline, type LinkAttributes, type RichTextDocument } from '@exponentialcms/richtext';
 
-/** A style object of React Native (any shape your Text and View take). */
+/**
+ * A style object of React Native: whatever shape your `Text` and `View` accept (`{ fontSize: 18, fontWeight: 'bold' }`).
+ * The package passes it through as it is; it never reads it.
+ *
+ * @example
+ * ```ts
+ * import type { NativeStyle } from '@exponentialcms/expo';
+ *
+ * const heading: NativeStyle = { fontSize: 26, fontWeight: '700', marginBottom: 8 };
+ * ```
+ */
 export type NativeStyle = Record<string, unknown>;
 
+/**
+ * The options of {@link createNativeRichText}: your `Text` and `View` components (so this package imports no React
+ * Native), what a link does, how links into the site and embedded objects are resolved, and styles by element.
+ *
+ * @example
+ * ```ts
+ * import { Linking, Text, View } from 'react-native';
+ * import type { NativeRichTextOptions } from '@exponentialcms/expo';
+ *
+ * const options: NativeRichTextOptions = {
+ *   Text,
+ *   View,
+ *   onLink: (href) => void Linking.openURL(href),
+ *   resolveLink: (link) => (link.nodeId ? `https://www.example.com/content/view/full/${link.nodeId}` : undefined),
+ *   embed: () => null,
+ *   styles: { paragraph: { marginBottom: 12 }, heading2: { fontSize: 22, fontWeight: 'bold' } },
+ * };
+ * ```
+ */
 export interface NativeRichTextOptions {
   /** react-native Text (or yours). */
   Text: ComponentType<{ style?: NativeStyle | undefined; onPress?: (() => void) | undefined; accessibilityRole?: string | undefined; children?: ReactNode }>;
@@ -30,6 +59,24 @@ export interface NativeRichTextOptions {
   styles?: Partial<Record<string, NativeStyle>>;
 }
 
+/**
+ * The props of the component {@link createNativeRichText} returns: the stored XML of an `ezxmltext` field (`xml`), or
+ * a document already parsed with `parseRichText` of `@exponentialcms/richtext` (`document`, which wins). `null`,
+ * `undefined` or an empty text renders an empty `View`.
+ *
+ * @example
+ * ```ts
+ * import { createElement } from 'react';
+ * import { Text, View } from 'react-native';
+ * import { parseRichText } from '@exponentialcms/richtext';
+ * import { createNativeRichText, type NativeRichTextProps } from '@exponentialcms/expo';
+ *
+ * const RichText = createNativeRichText({ Text, View });
+ * const fromXml: NativeRichTextProps = { xml: '<section><paragraph>Hello</paragraph></section>' };
+ * const parsed: NativeRichTextProps = { document: parseRichText('<section><paragraph>Hello</paragraph></section>') };
+ * const elements = [createElement(RichText, fromXml), createElement(RichText, parsed)];
+ * ```
+ */
 export interface NativeRichTextProps {
   xml?: string | null;
   document?: RichTextDocument;
@@ -50,6 +97,26 @@ const DEFAULT_STYLES: Record<string, NativeStyle> = {
   literal: { fontFamily: 'monospace' },
 };
 
+/**
+ * Builds a component that renders Exponential rich text (`ezxmltext`) with your React Native components: paragraphs and
+ * headings as `Text` (headings with `accessibilityRole="header"`), lists as rows of a bullet and a body, tables as
+ * rows of flexible cells, literals in a monospace `Text`, links as pressable `Text` with `accessibilityRole="link"`
+ * when `onLink` is given. Link addresses pass `safeHref`: `javascript:` and other unsafe addresses are never opened
+ * and render as plain text.
+ *
+ * @param options - See {@link NativeRichTextOptions}.
+ * @returns A function component taking {@link NativeRichTextProps}.
+ *
+ * @example
+ * ```ts
+ * import { createElement } from 'react';
+ * import { Linking, Text, View } from 'react-native';
+ * import { createNativeRichText } from '@exponentialcms/expo';
+ *
+ * const RichText = createNativeRichText({ Text, View, onLink: (href) => void Linking.openURL(href) });
+ * const element = createElement(RichText, { xml: '<section><paragraph>Read <link href="https://example.com">this</link>.</paragraph></section>' });
+ * ```
+ */
 export function createNativeRichText(options: NativeRichTextOptions): (props: NativeRichTextProps) => ReactNode {
   const { Text, View } = options;
   const style = (name: string): NativeStyle | undefined => options.styles?.[name] ?? DEFAULT_STYLES[name];

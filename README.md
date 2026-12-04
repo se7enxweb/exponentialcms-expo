@@ -42,6 +42,57 @@ function Article({ alias }: { alias: string }) {
 - `secureStoreAuth(SecureStore, key?, refresh?)`: a bearer token from the secure store, `setToken()`, `signOut()`.
 - Subscriptions need a fetch that streams bodies (Expo SDK 52+ with `expo/fetch`); pass it as the client's `fetch`.
 
+## Features
+
+- **Rich text as native components**: `createNativeRichText({ Text, View, ... })` renders Exponential rich text
+  (`ezxmltext`) as your `Text` and `View`: headings with `accessibilityRole="header"`, emphasis, lists as rows, tables,
+  literals, custom tags, embedded objects through your `embed`.
+- **Safe links**: only `http`, `https`, `mailto`, `tel` and paths become pressable; `resolveLink` turns links into the
+  site into routes; `onLink` decides what opens.
+- **Image sources**: `imageSource(image, alias, siteUrl)` gives React Native's `Image` a `{ uri, width, height }`, with
+  site paths made absolute and unsafe addresses refused.
+- **Sign-in in the secure store**: `secureStoreAuth(SecureStore)` sends the visitor's OAuth token, refreshes once after
+  a 401, and forgets it on sign-out. Never an API key in an app.
+- **No React Native import**: works with styled components, React Native Web, and a test renderer.
+
+## Compatibility
+
+| | Supported | Tested in CI |
+|---|---|---|
+| Node.js (tests, examples) | 20, 22, 24 | yes |
+| React | 18 and later (peer) | 19 in CI |
+| Expo SDK / React Native | SDK 50+ / 0.73+ | no (no native code; stand-ins in CI) |
+| React Native Web | current | no |
+| `@exponentialcms/client`, `@exponentialcms/richtext` | 1.x (peers) | yes |
+| Exponential | 6.0 and later, GraphQL API on | through the client |
+
+## Documentation
+
+Start at **[docs/README.md](docs/README.md)**: reading paths for beginners, app developers, operations and
+maintainers.
+
+| | |
+|---|---|
+| [Getting started](docs/getting-started.md) | the first hour |
+| [Installation](docs/installation.md) | package managers, peers, platforms |
+| [Configuration](docs/configuration.md) | every option, prop and style key |
+| [API reference](docs/api-reference.md) | every export, generated from the source |
+| [Rich text](docs/rich-text.md), [Images](docs/images.md) | deep dives |
+| [Authentication](docs/authentication.md), [Security](docs/security.md) | tokens, never keys |
+| [Offline](docs/offline.md), [Caching](docs/caching.md), [Subscriptions](docs/subscriptions.md) | data on a phone |
+| [Previews and deep links](docs/previews-and-deep-links.md) | drafts for editors |
+| [Errors](docs/errors-and-retries.md), [Testing](docs/testing.md), [Performance](docs/performance.md) | |
+| [Troubleshooting](docs/troubleshooting.md), [FAQ](docs/faq.md), [Glossary](docs/glossary.md) | help |
+| [Exponential background](docs/exponential-background.md), [Upgrading](docs/upgrading.md), [Maintainers](docs/maintainers.md) | |
+| [Examples](examples/README.md) | 9 runnable programs |
+
+## Development
+
+```bash
+npm ci
+npm run lint && npm run typecheck && npm test && npm run build && npm run docs:check && npm run examples
+```
+
 ## License
 
 GNU General Public License v2.0 or (at your option) any later version. Copyright (C) Exponential Foundation and 7x.
