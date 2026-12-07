@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement, type ReactNode } from 'react';
 import TestRenderer, { act } from 'react-test-renderer';
-import { createNativeRichText, imageSource, secureStoreAuth } from '../src/index.js';
+import { createNativeImage, createNativeRichText, imageSource, secureStoreAuth, type NativeImageComponentProps } from '../src/index.js';
 
 // stand-ins of react-native's Text and View: host elements the test renderer shows by name
 const Text = (props: { children?: ReactNode; onPress?: (() => void) | undefined; style?: Record<string, unknown> | undefined }) =>
@@ -65,4 +65,68 @@ test('image sources and the secure store', async () => {
   assert.deepEqual(await auth.headers(), { Authorization: 'Bearer tok' });
   await auth.signOut();
   assert.deepEqual(await auth.headers(), {});
+});
+
+// a stand-in of react-native's Image: a host element the test renderer shows by name
+const NativeImage = (props: NativeImageComponentProps) => createElement('Image', props);
+
+test('createNativeImage: the alias as source with its size, a source list for srcSetAliases, alt as label', async () => {
+  const ExpImage = createNativeImage({ Image: NativeImage, siteUrl: 'https://example.com/' });
+  const image = {
+    alt: 'Harbour',
+    variations: [
+      { alias: 'small', url: '/s.jpg', width: 300, height: 200 },
+      { alias: 'large', url: 'https://cdn.example.com/l.jpg', width: 1200, height: 800 },
+      { alias: 'evil', url: 'javascript:alert(1)', width: 900, height: 600 },
+      { alias: 'odd', url: '/o.jpg', width: -5, height: 2.5 },
+    ],
+  };
+  let renderer: TestRenderer.ReactTestRenderer | undefined;
+  await act(async () => {
+    renderer = TestRenderer.create(createElement(ExpImage, { image, alias: 'small', srcSetAliases: ['small', 'large', 'evil', 'odd'] }));
+  });
+  assert.deepEqual(renderer?.toJSON(), {
+    type: 'Image',
+    props: {
+      source: [
+        { uri: 'https://example.com/s.jpg', width: 300, height: 200 },
+        { uri: 'https://cdn.example.com/l.jpg', width: 1200, height: 800 },
+      ],
+      style: { width: 300, height: 200 },
+      alt: 'Harbour',
+      accessible: true,
+      accessibilityLabel: 'Harbour',
+    },
+    children: null,
+  });
+  await act(async () => {
+    renderer?.update(createElement(ExpImage, { image: { ...image, alt: '' }, alias: 'large', style: { width: '100%' }, resizeMode: 'cover', testID: 'hero' }));
+  });
+  assert.deepEqual(renderer?.toJSON(), {
+    type: 'Image',
+    props: { source: { uri: 'https://cdn.example.com/l.jpg', width: 1200, height: 800 }, style: { aspectRatio: 1.5, width: '100%' }, alt: '', accessible: false, accessibilityLabel: undefined, resizeMode: 'cover', testID: 'hero' },
+    children: null,
+  });
+  await act(async () => renderer?.unmount());
+});
+
+test('createNativeImage renders nothing for an unsafe, missing or unreachable alias; sizes only as positive integers', async () => {
+  const image = { variations: [{ alias: 'bad', url: 'data:image/png;base64,AA', width: 1, height: 1 }, { alias: 'path', url: '/p.jpg', width: 0, height: 3.5 }, { alias: 'proto', url: '//evil.example/x.jpg', width: 1, height: 1 }] };
+  const withoutSite = createNativeImage({ Image: NativeImage });
+  const withSite = createNativeImage({ Image: NativeImage, siteUrl: 'https://example.com' });
+  for (const [Component, alias] of [[withSite, 'bad'], [withSite, 'missing'], [withSite, 'proto'], [withoutSite, 'path']] as const) {
+    let renderer: TestRenderer.ReactTestRenderer | undefined;
+    await act(async () => {
+      renderer = TestRenderer.create(createElement(Component, { image, alias }));
+    });
+    assert.equal(renderer?.toJSON(), null, alias);
+    await act(async () => renderer?.unmount());
+  }
+  assert.deepEqual(imageSource(image, 'path', 'https://example.com'), { uri: 'https://example.com/p.jpg' }, 'no zero or fractional sizes');
+  let renderer: TestRenderer.ReactTestRenderer | undefined;
+  await act(async () => {
+    renderer = TestRenderer.create(createElement(withSite, { image, alias: 'path', alt: 'Fallback' }));
+  });
+  assert.deepEqual(renderer?.toJSON(), { type: 'Image', props: { source: { uri: 'https://example.com/p.jpg' }, alt: 'Fallback', accessible: true, accessibilityLabel: 'Fallback' }, children: null });
+  await act(async () => renderer?.unmount());
 });

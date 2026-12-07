@@ -23,7 +23,7 @@ export interface ImageVariations {
  * The `source` of React Native's `Image` for an image alias: `{ uri, width, height }`. A path of the site
  * (`/var/...`) gets `siteUrl` in front, because an app has no origin of its own. `null` when the alias was not asked
  * for, when its address is empty, when a path comes without `siteUrl`, or when the address is not `http:`/`https:`
- * (`javascript:`, `data:`, `//host`). `width` and `height` are set when the server sent a non-zero number.
+ * (`javascript:`, `data:`, `//host`). `width` and `height` are set when the server sent a positive integer.
  *
  * @param image - The Image value, or null.
  * @param alias - The image alias to use.
@@ -50,9 +50,14 @@ export function imageSource(image: ImageVariations | null | undefined, alias: st
   }
   if (!/^https?:\/\//i.test(uri)) return null;
   const source: { uri: string; width?: number; height?: number } = { uri };
-  if (variation.width) source.width = variation.width;
-  if (variation.height) source.height = variation.height;
+  // sizes go into the layout: positive integers only, whatever the server sent
+  if (isPositiveInteger(variation.width)) source.width = variation.width;
+  if (isPositiveInteger(variation.height)) source.height = variation.height;
   return source;
+}
+
+function isPositiveInteger(value: number | null | undefined): value is number {
+  return typeof value === 'number' && Number.isInteger(value) && value > 0;
 }
 
 /**

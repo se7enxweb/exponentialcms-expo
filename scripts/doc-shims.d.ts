@@ -7,7 +7,16 @@ declare module 'react-native' {
   export const Text: ComponentType<{ style?: StyleProp; onPress?: (() => void) | undefined; accessibilityRole?: string | undefined; numberOfLines?: number; selectable?: boolean; children?: ReactNode }>;
   export const View: ComponentType<{ style?: StyleProp; children?: ReactNode }>;
   export const ScrollView: ComponentType<{ style?: StyleProp; contentContainerStyle?: StyleProp; children?: ReactNode }>;
-  export const Image: ComponentType<{ source: { uri: string; width?: number; height?: number }; style?: StyleProp; accessibilityLabel?: string; resizeMode?: string }>;
+  export type ImageURISource = { uri: string; width?: number; height?: number };
+  export const Image: ComponentType<{
+    source: ImageURISource | ImageURISource[] | number;
+    style?: StyleProp;
+    alt?: string | undefined;
+    accessible?: boolean | undefined;
+    accessibilityLabel?: string | undefined;
+    resizeMode?: 'cover' | 'contain' | 'stretch' | 'repeat' | 'center' | undefined;
+    testID?: string | undefined;
+  }>;
   export const ActivityIndicator: ComponentType<{ size?: 'small' | 'large' }>;
   export const Linking: {
     openURL(url: string): Promise<void>;

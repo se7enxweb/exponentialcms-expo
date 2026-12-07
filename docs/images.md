@@ -26,6 +26,33 @@ An `ezimage` field is an `Image` in GraphQL. Ask for the aliases you use, by nam
 The server makes each alias once (sizes are configured on the site, `image.ini`). An alias it does not know is
 refused with `BAD_USER_INPUT`.
 
+## The image component: `createNativeImage`
+
+`createNativeImage({ Image, siteUrl })` makes `ExpImage`, this package's form of the `ExpImage` component of
+`@exponentialcms/react`: an image alias as your `Image` (React Native's or expo-image's), with
+
+- `source`: the alias, made absolute with `siteUrl`; with `srcSetAliases`, a list of sources (React Native's form of
+  `srcset`: it picks the one that fits the size the image is laid out at);
+- `style`: the width and height of the alias, or your `style` plus the alias's `aspectRatio`;
+- `alt` and `accessibilityLabel` from the image (or the `alt` prop); an empty text marks the image as decorative
+  (`accessible: false`).
+
+It renders nothing when the alias was not asked for or its address is not safe.
+
+```tsx
+import { Image } from 'react-native';
+import { createNativeImage, type ImageVariations } from '@exponentialcms/expo';
+
+const ExpImage = createNativeImage({ Image, siteUrl: 'https://www.example.com' });
+
+export function Hero({ image }: { image: ImageVariations | null }) {
+  return <ExpImage image={image} alias="i1200" srcSetAliases={['i480', 'i1200']} style={{ width: '100%' }} resizeMode="cover" />;
+}
+```
+
+React Native has no `loading="lazy"`: an image loads when it is mounted. In long lists, `FlatList` mounts only what
+is near the screen, which is the lazy loading of an app.
+
 ## What `imageSource` returns
 
 | Stored `url` | `siteUrl` | Result |
