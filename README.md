@@ -13,9 +13,6 @@ needs no DOM) and the client of `@exponentialcms/client`.
 npm i @exponentialcms/expo @exponentialcms/client @exponentialcms/richtext @exponentialcms/react react
 ```
 
-> Not on npm yet: until the first release, install from GitHub instead:
-> `npm i github:se7enxweb/exponentialcms-expo github:se7enxweb/exponentialcms-client github:se7enxweb/exponentialcms-richtext github:se7enxweb/exponentialcms-react`.
-
 Peer dependencies: `react` 18 or later, `@exponentialcms/client` ^1.0.0, `@exponentialcms/richtext` ^1.0.0. For
 `useQuery`, add `@exponentialcms/react` ^1.0.0 (optional, not a peer). Your app brings React Native (or Expo) and, for sign-in,
 `expo-secure-store`; this package imports neither. More: [docs/installation.md](docs/installation.md).
