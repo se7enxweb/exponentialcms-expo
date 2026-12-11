@@ -1,6 +1,6 @@
 {
   "name": "@exponentialcms/expo",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Expo and React Native bindings for the Exponential CMS: rich text rendered with native components, image alias sources, and token storage in the secure store.",
   "keywords": [
     "exponential",
